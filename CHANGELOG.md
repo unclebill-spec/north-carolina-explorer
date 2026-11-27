@@ -1,6 +1,9 @@
 # North Carolina Explorer — change log
 
 Newest first. Times are ET.
+## 2026-11-27
+- 00:12 ET: Listings refresh r26: +0 new, -0 sold/off-market, 29 price drops, 31 price changes; bigland/cavefalls/perm refreshed (r26-2026-11-26)
+
 ## 2026-11-17
 - 03:53 ET: Listings refresh r25: +0 new, -0 sold/off-market, 5 price drops, 5 price changes; bigland/cavefalls/perm refreshed (r25-2026-11-16)
 
