@@ -1,6 +1,10 @@
 # North Carolina Explorer — change log
 
 Newest first. Times are ET.
+## 2026-12-02
+- 06:15 ET: Listings refresh 2026-12-02: 5 price drops (confirmed at source on realtor.com)
+- 06:13 ET: Listings refresh 2026-12-02: 5 price drops (confirmed at source on realtor.com)
+
 ## 2026-11-30
 - 20:44 ET: Listings refresh r28: +0 new, -0 sold/off-market, 0 price drops, 0 price changes; bigland/cavefalls/perm refreshed (r28-2026-12-01)
 
