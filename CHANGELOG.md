@@ -1,6 +1,10 @@
 # North Carolina Explorer — change log
 
 Newest first. Times are ET.
+## 2026-12-04
+- 14:28 ET: Webhook refresh 2026-12-04: 1 price drop, -1 off-market (Realtor-confirmed); perm RN jobs refresh
+- 14:27 ET: Webhook refresh 2026-12-04: 1 price drop, -1 off-market (Realtor-confirmed); perm RN jobs refresh
+
 ## 2026-12-02
 - 06:15 ET: Listings refresh 2026-12-02: 5 price drops (confirmed at source on realtor.com)
 - 06:13 ET: Listings refresh 2026-12-02: 5 price drops (confirmed at source on realtor.com)
