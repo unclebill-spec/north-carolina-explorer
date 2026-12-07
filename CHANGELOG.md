@@ -2,6 +2,7 @@
 
 Newest first. Times are ET.
 ## 2026-12-07
+- 16:43 ET: Weekly sweep 2026-12-07: +0 new, -0 sold/off-market, 19 price drops, 20 price changes; perm RN jobs 1728->1715 (Cape Fear Valley 87 kept from Nov 30 because its career site failed; marked stale) (weekly sweep r29-2026-12-07)
 - 07:36 ET: Webhook refresh 2026-12-07: remove 1 source-confirmed off-market/sold listing
 - 07:35 ET: Webhook refresh 2026-12-07: remove 1 source-confirmed off-market/sold listing
 
