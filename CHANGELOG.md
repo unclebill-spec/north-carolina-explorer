@@ -1,6 +1,9 @@
 # North Carolina Explorer — change log
 
 Newest first. Times are ET.
+## 2026-12-10
+- 10:36 ET: Weekly sweep 2026-12-08 (resumed Dec 10): +0 new, -0 sold/off-market, 2 price drops (417 Stony Point Rd Kings Mountain $490,000 -> $450,000, 1393 John Ed Mabe Rd Danbury $149,900 -> $139,900); perm RN jobs on map 1872->1845 (Cape Fear Valley 87 kept, stale); Anna profile unchanged (26 engineering, 59 spouse jobs, 260 homes)
+
 ## 2026-12-07
 - 16:43 ET: Weekly sweep 2026-12-07: +0 new, -0 sold/off-market, 19 price drops, 20 price changes; perm RN jobs 1728->1715 (Cape Fear Valley 87 kept from Nov 30 because its career site failed; marked stale) (weekly sweep r29-2026-12-07)
 - 07:36 ET: Webhook refresh 2026-12-07: remove 1 source-confirmed off-market/sold listing
