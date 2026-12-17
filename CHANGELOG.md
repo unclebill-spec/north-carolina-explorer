@@ -1,6 +1,10 @@
 # North Carolina Explorer — change log
 
 Newest first. Times are ET.
+
+## 2026-12-16
+- 19:46 ET: Webhook refresh 2026-12-16: 3 price drops, 1 price rise, -2 sold; perm RN jobs kept
+
 ## 2026-12-15
 - 19:11 ET: Weekly sweep 2026-12-15: +0 new, -0 sold/off-market, 25 price drops, 25 price changes; perm RN jobs 1688->1579 (weekly sweep r31-2026-12-15)
 
