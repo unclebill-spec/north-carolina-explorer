@@ -2,6 +2,9 @@
 
 Newest first. Times are ET.
 
+## 2026-12-17
+- 10:31 ET: Browser pass Dec 17: NC Redfin batch, 3 sold, 1 pending, 1 off market removed
+
 ## 2026-12-16
 - 19:46 ET: Webhook refresh 2026-12-16: 3 price drops, 1 price rise, -2 sold; perm RN jobs kept
 
