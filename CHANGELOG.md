@@ -2,6 +2,9 @@
 
 Newest first. Times are ET.
 
+## 2026-12-19
+- 17:23 ET: Webhook refresh 2026-12-19: price drop 3998 Echo Farms Blvd, Wilmington, 269900 -> 255000; removed sold 113 Ronny Ct, Jacksonville (273999); perm RN jobs 1579 -> 1569 (Novant, WakeMed, FirstHealth kept by 72h guard); Anna unchanged
+
 ## 2026-12-17
 - 10:31 ET: Browser pass Dec 17: NC Redfin batch, 3 sold, 1 pending, 1 off market removed
 
