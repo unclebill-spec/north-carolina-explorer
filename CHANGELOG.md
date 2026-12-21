@@ -3,6 +3,8 @@
 Newest first. Times are ET.
 
 ## 2026-12-21
+- 14:01 ET: Statewide for-sale parameters (Will, Dec 21): Houses 2+ bd / 2+ ba $150k-$550k and Towns (townhomes, condos, apartments) 2+ bd / 2+ ba $150k-$350k across all of NC
+- 14:00 ET: Statewide for-sale parameters (Will, Dec 21): Houses 2+ bd / 2+ ba $150k-$550k and Towns (townhomes, condos, apartments) 2+ bd / 2+ ba $150k-$350k across all of NC
 - 10:26 ET: Browser pass Dec 21: removed 6 sold, 2 off-market and 2 pending Redfin listings
 - 10:24 ET: Browser pass Dec 21: NC removed sold, off-market and pending Redfin listings
 

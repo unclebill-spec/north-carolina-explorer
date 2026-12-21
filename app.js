@@ -23,6 +23,16 @@
   window.KYX_ST = ST;
   const CAPK = k => "$" + Math.round(ST.caps[k] / 1000) + "k";
   const CAPOPTS = (k, base) => { const o = base.filter(v => v < ST.caps[k]); for (let v = base[base.length - 1] + 50000; v < ST.caps[k]; v += 50000) o.push(v); return o; };  // Max price menu steps (above the old list: every $50k under the cap)
+  const swK = n => "$" + Math.round(n / 1000) + "k";
+  // Statewide for-sale set (NC only, when build.py sets state.sw). Every other state leaves ST.sw unset and keeps the old labels.
+  const SWL = ST.sw ? {
+    nlh: "Houses for sale (" + ST.sw.minBeds + "+ bd / " + ST.sw.minBaths + "+ ba, " + swK(ST.sw.minp) + "–" + swK(ST.sw.houseMax) + ", statewide)",
+    tha: "Townhomes, condos & apartments for sale (" + ST.sw.minBeds + "+ bd / " + ST.sw.minBaths + "+ ba, " + swK(ST.sw.minp) + "–" + swK(ST.sw.thaMax) + ", statewide)",
+    house: "House for sale · " + ST.sw.minBeds + "+ bd / " + ST.sw.minBaths + "+ ba, " + swK(ST.sw.minp) + "–" + swK(ST.sw.houseMax),
+    town: "Townhome for sale · " + ST.sw.minBeds + "+ bd / " + ST.sw.minBaths + "+ ba, " + swK(ST.sw.minp) + "–" + swK(ST.sw.thaMax),
+    condo: "Condo for sale · " + ST.sw.minBeds + "+ bd / " + ST.sw.minBaths + "+ ba, " + swK(ST.sw.minp) + "–" + swK(ST.sw.thaMax),
+  } : null;
+  var swBuckets = ST.sw ? Object.create(null) : null, swReady = false, swP = null;
   // state switcher (KY | TN) in the top bar, next to Layers
   { const lb = document.getElementById("layersBtn"), sw = document.createElement("nav"); sw.className = "stsw2"; sw.setAttribute("aria-label", "Switch state map");
     const all = [{ ab: ST.ab, me: 1 }].concat(ST.others.filter(o => o.live !== false)).sort((a, b) => a.ab < b.ab ? -1 : 1);
@@ -617,9 +627,10 @@
   const CABL = ST.cabin ? `${ST.cabin.label || "Cabin"}s (more than ${ST.cabin.acres || 25} acres, 1+ bd / 1+ ba, under ${CAPK("cab")})` : "";
   const nhMk = {};
   let nf = { maxp: 0, maxm: 0, typ: "" }; try { nf = Object.assign(nf, JSON.parse(localStorage.getItem(ST.ls + "nhfilter") || "{}")); } catch (e) { }
-  let nlf = { maxp: 0, maxm: 0 }, thf = { maxp: 0, maxm: 0 };
+  let nlf = { maxp: 0, maxm: 0, minp: 0, typ: "" }, thf = { maxp: 0, maxm: 0, minp: 0, typ: "" };
   try { nlf = Object.assign(nlf, JSON.parse(localStorage.getItem(ST.ls + "nlhfilter") || "{}")); } catch (e) { }
   try { thf = Object.assign(thf, JSON.parse(localStorage.getItem(ST.ls + "thafilter") || "{}")); } catch (e) { }
+  if (ST.sw) { nlf.maxm = 0; thf.maxm = 0; }  // statewide set has no drive cut; ignore a saved Drive value
   const sqft = v => v ? Math.round(v).toLocaleString() : "—";
   const IC_BARG = () => icOnce("barg", () => sicon("barg", G.starDot("#8e24aa"), 24, 24)), IC_HS = () => icOnce("hs", () => sicon("hs", G.house(false), 22, 22));
   NHOMES.forEach(p => {
@@ -663,7 +674,7 @@
   const nlhMk = {}, thaMk = {};
   const IC_NLH = () => icOnce("nlh", () => sicon("hs nlh", G.house(false, "#00897b"), 22, 22));
   const IC_THA = () => icOnce("tha", () => sicon("hs tha", G.towns("#ef6c00"), 24, 24));
-  const layTip = (p, kind) => { const m = hospMin(p); return `${kind} ${esc(p.title)}${p.price ? " · " + money(p.price) : ""}${p.beds != null ? " · " + esc(p.beds) + " bd/" + esc(p.baths) + " ba" : ""}${m != null ? " · ~" + Math.round(m) + " min to a hospital" : ""}`; };
+  const layTip = (p, kind) => { const m = p.sw ? null : hospMin(p); return `${kind} ${esc(p.title)}${p.price ? " · " + money(p.price) : ""}${p.beds != null ? " · " + esc(p.beds) + " bd/" + esc(p.baths) + " ba" : ""}${m != null ? " · ~" + Math.round(m) + " min to a hospital" : ""}`; };
   NLHS.forEach(p => {
     if (p.lat == null || p.lon == null) return; if (isCF(p)) return;
     const e = ent("property", p, p.bargain ? IC_BARG : IC_NLH, { lk: "nlh", z: p.bargain ? 3500 : 1550, zh: p.bargain ? 6500 : 0, tip: () => layTip(p, "🏡") });
@@ -758,8 +769,8 @@
     { key: "props", label: "★ Notable Properties (5+ acres)", layer: L_props, on: true, n: LANDS.length },
     { key: "homes", label: "🏠 Homes (1+ acre, 3bd/2ba, under " + CAPK("p1") + ")", layer: L_homes, on: true, n: HOMES.length, filter: true },
     { key: "nh", label: "🏥 Near-hospital homes (1,600+ sq ft, 3bd/2ba, under " + CAPK("nh") + ")", layer: L_nh, on: true, n: NHOMES.length, nfilter: true },
-    { key: "nlh", ic: G.house(false, "#00897b"), label: "No-land homes (4bd/2ba, under " + CAPK("nlh") + ", ≤ 15 min to a hospital)", layer: L_nlh, on: true, n: NLHS.length, nlhfilter: true },
-    { key: "tha", ic: G.towns("#ef6c00"), label: "Townhomes & apartments (3bd/2ba, under " + CAPK("tha") + ", ≤ 15 min to a hospital)", layer: L_tha, on: true, n: THAS.length, thafilter: true },
+    { key: "nlh", ic: G.house(false, "#00897b"), label: ST.sw ? SWL.nlh : "No-land homes (4bd/2ba, under " + CAPK("nlh") + ", ≤ 15 min to a hospital)", layer: L_nlh, on: true, n: NLHS.length, nlhfilter: true },
+    { key: "tha", ic: G.towns("#ef6c00"), label: ST.sw ? SWL.tha : "Townhomes & apartments (3bd/2ba, under " + CAPK("tha") + ", ≤ 15 min to a hospital)", layer: L_tha, on: true, n: THAS.length, thafilter: true },
     ...(ST.cabin ? [{ key: "cab", ic: G.cabin(16), label: CABL, layer: L_cab, on: true, n: CABS.length }] : []),
     ...(BIGS.length ? [{ key: "big", ic: G.bigStar(16), label: BIGL, layer: L_big, on: true, n: BIGS.length }] : []),
     ...(CFS.length ? [{ key: "cvf", ic: `<span class="cfic">${G.bat(18)}${G.fall(14)}</span>`, label: "Caves & waterfalls on the property", layer: L_cvf, on: true, n: CFS.length }] : []),
@@ -829,9 +840,38 @@
     w.querySelectorAll("select").forEach(s => s.onchange = () => { const nxt = { maxp: +$("#" + pid).value, maxm: +$("#" + mid).value }; if (key === "nlh") nlf = nxt; else thf = nxt; localStorage.setItem(ST.ls + key + "filter", JSON.stringify(nxt)); apply(); });
     return w;
   }
-  function nlhFilterEl() { return driveFilterEl("nlhFilter", "nlh", nlf, "nlh", applyNlhFilter); }
-  function thaFilterEl() { return driveFilterEl("thaFilter", "tha", thf, "tha", applyThaFilter); }
-  function layPass(p, st) { const m = hospMin(p); return (!st.maxp || (p.price != null && p.price <= st.maxp)) && (!st.maxm || (m != null && m <= st.maxm)); }
+  function swFilterEl(id, kind, st, key, apply) {
+    const w = document.createElement("div"); w.className = "hfilter sub"; w.id = id;
+    const cap = kind === "nlh" ? ST.sw.houseMax : ST.sw.thaMax;
+    const opt = (vals, cur, f) => vals.map(v => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${f(v)}</option>`).join("");
+    const maxVals = [0].concat([200000, 250000, 300000, 350000, 400000, 450000, 500000].filter(v => v < cap));
+    const minVals = [0, 150000, 200000, 250000, 300000].concat(kind === "nlh" ? [400000, 450000, 500000] : []);
+    const pid = id + "Price", nid = id + "MinP", tid = id + "Type";
+    let html = `<label class="hf">Max price <select id="${pid}">${opt(maxVals, st.maxp, v => v ? "$" + v / 1000 + "k" : "Any (≤" + swK(cap) + ")")}</select></label>
+      <label class="hf">Min price <select id="${nid}">${opt(minVals, st.minp || 0, v => v ? "$" + v / 1000 + "k" : "Any")}</select></label>`;
+    if (kind === "tha") html += `<label class="hf">Type <select id="${tid}">${opt(["", "townhome", "condo"], st.typ || "", v => v === "townhome" ? "Townhomes" : v === "condo" ? "Condos & apartments" : "All")}</select></label>`;
+    w.innerHTML = html;
+    w.querySelectorAll("select").forEach(s => s.onchange = () => {
+      const nxt = { maxp: +$("#" + pid).value, minp: +$("#" + nid).value };
+      if (kind === "tha") nxt.typ = $("#" + tid).value;
+      if (key === "nlh") nlf = nxt; else thf = nxt;
+      localStorage.setItem(ST.ls + key + "filter", JSON.stringify(nxt));
+      apply();
+    });
+    return w;
+  }
+  function nlhFilterEl() { return ST.sw ? swFilterEl("nlhFilter", "nlh", nlf, "nlh", applyNlhFilter) : driveFilterEl("nlhFilter", "nlh", nlf, "nlh", applyNlhFilter); }
+  function thaFilterEl() { return ST.sw ? swFilterEl("thaFilter", "tha", thf, "tha", applyThaFilter) : driveFilterEl("thaFilter", "tha", thf, "tha", applyThaFilter); }
+  function layPass(p, st) {
+    if (ST.sw) {
+      if (st.minp && !(p.price != null && p.price >= st.minp)) return false;
+      if (st.maxp && !(p.price != null && p.price <= st.maxp)) return false;
+      if (st.typ === "townhome" && !/town/i.test(p.ptype || "")) return false;
+      if (st.typ === "condo" && !/condo|apartment/i.test(p.ptype || "")) return false;
+      return true;
+    }
+    const m = hospMin(p); return (!st.maxp || (p.price != null && p.price <= st.maxp)) && (!st.maxm || (m != null && m <= st.maxm));
+  }
   function applyLayFilter(list, mk, layer, key, st) {
     let n = 0;
     list.forEach(p => { const e = mk[p.id]; if (!e) return; const ok = layPass(p, st) || (current && current.id === p.id); if (ok) { n++; if (!layer.hasLayer(e)) layer.addLayer(e); } else if (layer.hasLayer(e)) layer.removeLayer(e); });
@@ -840,7 +880,10 @@
   }
   function applyNlhFilter() { applyLayFilter(NLHS, nlhMk, L_nlh, "nlh", nlf); }
   function applyThaFilter() { applyLayFilter(THAS, thaMk, L_tha, "tha", thf); }
-  function nltText(st) { return [st.maxp && "≤ " + money(st.maxp), st.maxm && "≤ " + st.maxm + " min drive"].filter(Boolean).join(", "); }
+  function nltText(st) {
+    if (ST.sw) return [st.minp && "≥ " + money(st.minp), st.maxp && "≤ " + money(st.maxp), st.typ === "townhome" ? "townhomes" : st.typ === "condo" ? "condos & apartments" : ""].filter(Boolean).join(", ");
+    return [st.maxp && "≤ " + money(st.maxp), st.maxm && "≤ " + st.maxm + " min drive"].filter(Boolean).join(", ");
+  }
   // simple filter for the Homes layer (max price, min acres); remembered in localStorage
   function homeFilterEl() {
     const w = document.createElement("div"); w.className = "hfilter sub"; w.id = "homeFilter";
@@ -929,10 +972,16 @@
     nh: () => `<div class="ksec"><b>🏥 Near-hospital homes</b> <span class="small">(1,600+ sq ft, 3+ bd, 2+ full ba, under ${CAPK("nh")}, active, good condition, ≤ 10 min free-flow to a hospital with a 24/7 ER of 10+ beds)</span>
       ${krow(ksv(G.house(true)), "Near-hospital home", "(red house with a white nursing cross; houses, townhomes, condos)")}
       ${nfText() ? `<div class="small">Filter on: ${esc(nfText())} · <button type="button" class="linkbtn" data-openlayers="1">change</button></div>` : ""}</div>`,
-    nlh: () => `<div class="ksec"><b>No-land homes</b> <span class="small">(single-family houses, 4+ bd, 2+ ba, under ${CAPK("nlh")}, ≤ 15 min free-flow to a hospital with a 24/7 ER of 10+ beds; no mobile, townhome, condo, or vacant land)</span>
+    nlh: () => ST.sw ? `<div class="ksec"><b>${esc(SWL.nlh)}</b>
+      ${krow(ksv(G.house(false, "#00897b")), "House for sale", "(teal house)")}
+      ${nltText(nlf) ? `<div class="small">Filter on: ${esc(nltText(nlf))} · <button type="button" class="linkbtn" data-openlayers="1">change</button></div>` : ""}</div>`
+      : `<div class="ksec"><b>No-land homes</b> <span class="small">(single-family houses, 4+ bd, 2+ ba, under ${CAPK("nlh")}, ≤ 15 min free-flow to a hospital with a 24/7 ER of 10+ beds; no mobile, townhome, condo, or vacant land)</span>
       ${krow(ksv(G.house(false, "#00897b")), "No-land home", "(teal house)")}
       ${nltText(nlf) ? `<div class="small">Filter on: ${esc(nltText(nlf))} · <button type="button" class="linkbtn" data-openlayers="1">change</button></div>` : ""}</div>`,
-    tha: () => `<div class="ksec"><b>Townhomes & apartments</b> <span class="small">(townhomes, apartments, and condos, 3+ bd, 2+ ba, under ${CAPK("tha")}, ≤ 15 min free-flow to a hospital with a 24/7 ER of 10+ beds; no mobile or detached house)</span>
+    tha: () => ST.sw ? `<div class="ksec"><b>${esc(SWL.tha)}</b>
+      ${krow(ksv(G.towns("#ef6c00")), "Townhome, condo, or apartment", "(orange double house)")}
+      ${nltText(thf) ? `<div class="small">Filter on: ${esc(nltText(thf))} · <button type="button" class="linkbtn" data-openlayers="1">change</button></div>` : ""}</div>`
+      : `<div class="ksec"><b>Townhomes & apartments</b> <span class="small">(townhomes, apartments, and condos, 3+ bd, 2+ ba, under ${CAPK("tha")}, ≤ 15 min free-flow to a hospital with a 24/7 ER of 10+ beds; no mobile or detached house)</span>
       ${krow(ksv(G.towns("#ef6c00")), "Townhome / apartment / condo", "(orange double house)")}
       ${nltText(thf) ? `<div class="small">Filter on: ${esc(nltText(thf))} · <button type="button" class="linkbtn" data-openlayers="1">change</button></div>` : ""}</div>`,
     trauma: () => `<div class="ksec"><b>Trauma centers</b> <span class="small">(KYHA Jan 2026 + border centers)</span>
@@ -1166,8 +1215,9 @@
       ${p.desc ? `<div class="kicker">Description</div><div class="desc">${esc(p.desc)}</div>` : ""}`;
   }
   function nltCard(p, gal, drives, ns) {
-    const tha = isThaCat(p), m = hospMin(p);
-    const kick = tha ? `Townhome / apartment · 3bd/2ba, under ${CAPK("tha")}, ≤ 15 min to a hospital` : `No-land home · house, 4bd/2ba, under ${CAPK("nlh")}, ≤ 15 min to a hospital`;
+    const tha = isThaCat(p), m = p.sw ? null : hospMin(p);
+    const kick = p.sw ? (p.k === "townhome" || p.ptype === "Townhome" ? SWL.town : (p.k === "condo" || /condo|apartment/i.test(p.ptype || "") ? SWL.condo : SWL.house))
+      : (tha ? `Townhome / apartment · 3bd/2ba, under ${CAPK("tha")}, ≤ 15 min to a hospital` : `No-land home · house, 4bd/2ba, under ${CAPK("nlh")}, ≤ 15 min to a hospital`);
     return `<div class="kicker"><span class="lic">${tha ? G.towns("#ef6c00") : G.house(false, "#00897b")}</span> ${kick}</div><h2>${esc(p.title)}</h2>
       <div class="sub">${esc(p.address || [p.town, p.county && p.county + ST.cus].filter(Boolean).join(", "))}</div>
       ${gal || thumb("property", p)}
@@ -1175,13 +1225,14 @@
       <div class="stats">${stat(money(p.price), "price")}${stat(`${p.beds != null ? esc(p.beds) : "—"} / ${p.baths != null ? esc(p.baths) : "—"}`, "bed / bath")}
         ${stat(p.sqft ? Math.round(p.sqft).toLocaleString() : "—", "sq ft")}${stat(esc(p.ptype || "—"), "type")}${stat(esc(p.seen || "—"), "date seen")}</div>
       ${dealNote(p)}${nearbyBlock(p.nearby)}
-      <table class="kv">${row("Address", p.address ? esc(p.address) : null)}${row("Type", p.ptype ? esc(p.ptype) : null)}${row("Baths", p.bath_detail ? esc(p.bath_detail) : null)}</table>
+      <table class="kv">${row("Address", p.address ? esc(p.address) : null)}${row("Type", p.ptype ? esc(p.ptype) : null)}${row("Baths", p.bath_detail ? esc(p.bath_detail) : null)}
+        ${p.sw && p.year_built ? row("Year built", esc(p.year_built)) : ""}${p.sw && p.acres ? row("Lot", fmt1(p.acres) + " acres") : ""}${p.sw && p.hoa != null ? row("HOA", money(p.hoa)) : ""}</table>
       ${p.notes ? `<div class="note">⚠️ ${esc(p.notes)}</div>` : ""}
-      ${drives}
+      ${p.sw ? "" : drives}
       <div class="kicker">Schools</div>${schoolBlock(p.county)}
       <table class="kv">${row("Nearest elementary", ns.ES ? `${link("school", ns.ES.id, ns.ES.name)} ${rbadge(ns.ES.rating)} · ${ns.ES.miles} mi` : null)}
         ${row("Nearest high school", ns.HS ? `${link("school", ns.HS.id, ns.HS.name)} ${rbadge(ns.HS.rating)} · ${ns.HS.miles} mi` : null)}</table>
-      <table class="kv">${row(ST.cu, p.county ? link("county", p.county, p.county + ST.cus) : null)}${row("Listing", ext(p.url, "Open original listing ↗"))}${row("Date seen", esc(p.seen))}${row("Status", p.status ? esc(p.status) : null)}</table>
+      <table class="kv">${row(ST.cu, p.county ? link("county", p.county, p.county + ST.cus) : null)}${row("Listing", ext(p.url, p.sw ? "Open on Redfin ↗" : "Open original listing ↗"))}${row("Date seen", esc(p.seen))}${row("Status", p.status ? esc(p.status) : null)}</table>
       ${p.desc ? `<div class="kicker">Description</div><div class="desc">${esc(p.desc)}</div>` : ""}`;
   }
   function nhCard(p, gal, drives, ns) {
@@ -1468,7 +1519,7 @@
   const TITLE = { city: c => (c.full || c.name) + ", " + ST.ab, travel: h => h.id === "all" ? ST.name + " travel nurse assignments" : h.name + " — travel RN jobs", property: p => p.title, hospital: h => h.name, school: s => s.name, college: c => c.name, activity: a => a.name, history: h => h.name, county: c => c.name + ST.cus + ", " + ST.ab, perm: h => h.name + " — permanent RN jobs" };
   function itemUrl(type, id) { return new URL("index.html" + (ANNA_ON ? "?anna=1" : "") + "#" + type + "=" + encodeURIComponent(id), location.href).href; }
   function shareUrl(type, id) { return new URL("share/" + type + "-" + slug(id) + ".html", location.href).href; }
-  function shareUrlBest(type, id) { return location.protocol === "file:" || ANNA_ON || type === "city" || type === "perm" || type === "ski" || type === "peak" || type === "target" || (IDX[type] && IDX[type][id] && IDX[type][id].bst) ? itemUrl(type, id) : shareUrl(type, id); }  // border items: no share page  // cities have no share page
+  function shareUrlBest(type, id) { const it = IDX[type] && IDX[type][id]; return (it && it.sw) || location.protocol === "file:" || ANNA_ON || type === "city" || type === "perm" || type === "ski" || type === "peak" || type === "target" || (it && it.bst) ? itemUrl(type, id) : shareUrl(type, id); }  // statewide + border items: no share page  // cities have no share page
   async function doShare(type, id) {
     const it = IDX[type][id]; const title = TITLE[type](it); const url = fullUrl(shareUrlBest(type, id));
     if (navigator.share) { try { await navigator.share({ title: title + " — " + ST.app, text: title, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
@@ -1706,6 +1757,14 @@
     const type = m[1]; let id = decodeURIComponent(m[2]);
     if (!IDX[type]) { toast("Item not found"); return; }
     if (type === "perm" && !(PJX && PJX.hasD())) { if (!(current && current.loading && current.id === id)) openItem(type, id, ro); return; }
+    if (ST.sw && type === "property" && /^nc-sw-/.test(id) && !IDX.property[id]) {  // deep link opened before data/statewide.js finished
+      if (!(current && current.loading && current.type === type && current.id === id)) {
+        const tok = { type, id, loading: true }, sv = snap();
+        cardLoading(tok, "#" + type + "=" + encodeURIComponent(id), ro, sv);
+        loadStatewide().then(() => { if (current === tok) openItem(type, id, Object.assign({}, ro, { replace: true })); });
+      }
+      return;
+    }
     if (!IDX[type][id] && type === "county") { id = Object.keys(IDX.county).find(k => k.toLowerCase() === id.toLowerCase().replace(/\s*county$/, "")) || id; }
     if (!IDX[type][id]) { id = Object.keys(IDX[type]).find(k => slug(k) === slug(id)) || id; }
     if (current && current.type === type && current.id === id) return;
@@ -1763,11 +1822,17 @@
   Object.entries(IDX).forEach(([type, o]) => Object.values(o).forEach(it => all.push({ type, id: type === "county" ? it.name : it.id, name: type === "county" ? it.name + ST.cus : (it.title || it.name), sub: type === "property" ? [isNH(it) ? "🏥 Near-hospital home" + (it.ptype && it.ptype !== "House" ? " (" + it.ptype.toLowerCase() + ")" : "") : isHome(it) ? "🏠 1-acre home" : isCab(it) ? "🪵 " + (ST.cabin.label || "Cabin") + " (" + (ST.cabin.acres || 25) + "+ acres)" : isBig(it) ? "★ 50+ acres under $250k" + (it.dwell === "yes" ? " (with a home)" : "") : isNlhCat(it) ? "No-land home" : isThaCat(it) ? "Townhome / apartment" : isCF(it) ? cfLab(it) : null, isCF(it) && !isCFo(it) ? cfLab(it) : null, !isNlhCat(it) && isNlh(it) ? "No-land home (4bd/2ba)" : null, !isThaCat(it) && isTha(it) ? "Townhome / apartment (3bd/2ba)" : null, it.town, it.county].filter(Boolean).join(", ") : type === "history" ? (HIST[it.type] || [, ""])[1] : (it.kind || it.district || it.city || ""), extra: type === "property" ? [it.address, isNH(it) ? "near hospital home " + (it.nh ? it.nh.name : "") : "", isNlh(it) ? "no-land home" : "", isTha(it) ? "townhome apartment condo" : ""].filter(Boolean).join(" ").toLowerCase() : "" })));
   const LABEL = { city: "City", travel: "Travel RN jobs", property: "Property / home", hospital: "Hospital", school: "School", college: "College", activity: "Activity", history: "History", county: ST.cu };
   const si = $("#search"), res = $("#results"); let hits = [], sel = 0;
-  const annaSee = x => ANNA_ON ? !(x.type === "hospital" || x.type === "travel" || x.type === "perm" || (x.type === "property" && IDX.property[x.id] && isNH(IDX.property[x.id]))) : !x.anna;
+  const annaSee = x => ANNA_ON ? !(x.sw || x.type === "hospital" || x.type === "travel" || x.type === "perm" || (x.type === "property" && IDX.property[x.id] && (IDX.property[x.id].sw || isNH(IDX.property[x.id])))) : !x.anna;
   si.addEventListener("input", () => {
     const q = si.value.trim().toLowerCase(); if (q.length < 2) { res.hidden = true; return; }
     const pri = { eng: 1, spj: 2, city: 0, county: 0, property: 1, business: 1, building: 1, travel: 2, hospital: 2, airport: 2, history: 3, activity: 4, attraction: 4, ski: 3, peak: 4, target: 3, college: 5, school: 6 };
-    hits = all.filter(x => annaSee(x) && (x.name.toLowerCase().includes(q) || (x.sub || "").toLowerCase().includes(q) || (x.extra || "").includes(q))).sort((a, b) => (a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1) || pri[a.type] - pri[b.type]).slice(0, 30);
+    const match = x => x.name.toLowerCase().includes(q) || (x.sub || "").toLowerCase().includes(q) || (x.extra || "").includes(q);
+    let pool = all.filter(x => annaSee(x) && match(x));
+    if (ST.sw && swReady && swBuckets) {  // statewide homes stay out of `all` (tens of thousands); one 2-letter bucket per keystroke
+      const bucket = swBuckets[q.slice(0, 2)] || [];
+      for (let i = 0; i < bucket.length; i++) { const x = bucket[i]; if (annaSee(x) && match(x)) pool.push(x); }
+    }
+    hits = pool.sort((a, b) => (a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1) || pri[a.type] - pri[b.type]).slice(0, 30);
     sel = 0; res.innerHTML = hits.map((h, i) => `<div data-i="${i}" class="${i === 0 ? "sel" : ""}">${esc(h.name)}<br><small>${LABEL[h.type]}${h.sub ? " · " + esc(h.sub) : ""}</small></div>`).join("") || "<div><small>No matches</small></div>";
     res.hidden = false;
   });
@@ -1825,7 +1890,7 @@
     PIN_KEY.apt = () => `<div class="ksec"><b>✈ Airports</b>${krow(mk("apt", "✈", 20), ST.name + " airport with airline service", "· code beside the pin")}${krow(mk("apt oos", "✈", 20), ST.aptOos)}${krow(mk("apt ga", "✈", 20), "No scheduled flights right now")}</div>`;
     Object.values(MORE_ATT || {}).forEach(([e, label, key]) => { const t = Object.keys(MORE_ATT).find(k => MORE_ATT[k][2] === key); PIN_KEY[key] = () => krow(t === "camp" ? ksv(G.tent()) : mk("att at-" + t, e, 20), esc(label)); });
     PIN_KEY.feat = () => `<div class="ksec"><b>★ ${ST.name} standouts</b> <span class="small">(a short hand-picked list: big parks, gorges, caves, battlefields, landmark homes, plus the famous museums, Newport Aquarium and Ark Encounter)</span>${krow(`<span class="mk sv stout">${G.mountain()}</span>`, "Standout site", `· gold glow; icon from zoom ${FULL.feat}`)}</div>`;
-    PIN_KEY._lod = () => { const T = { feat: "★ standouts", trauma: "other trauma centers", hosp: "hospitals", props: "5+ acre homes", nh: "near-hospital homes", nlh: "no-land homes", tha: "townhomes & apartments", cab: "cabins", big: "50+ acre lots", cvf: "caves & waterfalls", homes: "1+ acre homes", travel: "travel jobs", perm: "permanent jobs",
+    PIN_KEY._lod = () => { const T = { feat: "★ standouts", trauma: "other trauma centers", hosp: "hospitals", props: "5+ acre homes", nh: "near-hospital homes", nlh: ST.sw ? "houses for sale" : "no-land homes", tha: ST.sw ? "townhomes, condos & apartments" : "townhomes & apartments", cab: "cabins", big: "50+ acre lots", cvf: "caves & waterfalls", homes: "1+ acre homes", travel: "travel jobs", perm: "permanent jobs",
         a_museum: "museums", a_aqua: "aquariums", col: "colleges", a_park: "amusement parks", a_water: "water parks", act: "outdoors", a_camp: "campgrounds", h_hist: "historic sites", sch: "schools", h_coal: "coal camps", h_ghost: "ghost towns", h_mine: "mines", ski: "ski areas + top peaks", peak: "other peaks", tgt: "Target stores" };
       const by = {}; Object.entries(FULL).forEach(([k, z]) => { if (T[k]) (by[z] = by[z] || []).push(T[k]); });
       const steps = Object.keys(by).sort((a, b) => a - b).map(z => `<b>${z}</b> ${by[z].join(", ")}`).join(" · ");
@@ -2282,8 +2347,8 @@
     { k: "p5", ic: "🌳", t: "5+ ac", h: "Primary homes (5+ acres)", keys: ["props"] },
     { k: "p1", ic: "🏠", t: "1+ ac", h: "Secondary homes (1+ acre)", keys: ["homes"] },
     { k: "nh", ic: "🏥", t: "Near", h: "Near-hospital homes", keys: ["nh"] },
-    { k: "nlh", ic: G.house(false, "#00897b"), t: "Houses", h: "No-land homes (4bd/2ba, 15 min to hospital)", keys: ["nlh"], has: () => NLHS.length > 0 },
-    { k: "tha", ic: G.towns("#ef6c00"), t: "Towns", h: "Townhomes & apartments (3bd/2ba, 15 min to hospital)", keys: ["tha"], has: () => THAS.length > 0 },
+    { k: "nlh", ic: G.house(false, "#00897b"), t: "Houses", h: ST.sw ? SWL.nlh : "No-land homes (4bd/2ba, 15 min to hospital)", keys: ["nlh"], has: () => NLHS.length > 0 },
+    { k: "tha", ic: G.towns("#ef6c00"), t: "Towns", h: ST.sw ? SWL.tha : "Townhomes & apartments (3bd/2ba, 15 min to hospital)", keys: ["tha"], has: () => THAS.length > 0 },
     { k: "cave", ic: `<span class="cfic">${G.bat(24)}</span>`, t: "Cave", h: "properties with a cave on the property", keys: ["cvf"], f: e => hasCave(e.it), has: () => CFS.some(hasCave) },
     { k: "falls", ic: `<span class="cfic">${G.fall(19)}</span>`, t: "Falls", h: "properties with a waterfall on the property", keys: ["cvf"], f: e => hasFalls(e.it), has: () => CFS.some(hasFalls) },
     { k: "big", ic: `<span class="bkstar">${G.bigStar(18)}</span>`, t: "50+ ac", h: "50+ acre lots under $250k", keys: ["big"], has: () => BIGS.length > 0 },
@@ -2572,6 +2637,86 @@
     if (!o.quiet) toast(ANNA_ON ? `${K.meta.anna.name} on: Shawn's engineering jobs, Anna's jobs, 2bd/2ba homes · no hospitals` : `${K.meta.anna.name} off`);
   }
 
+  // ------------------------------------------------------------------ statewide for-sale set (NC only; ST.sw). Loaded after first paint. Other states never call this.
+  function swBa(n) { return n == null ? "" : (n % 1 === 0 ? String(n) : String(n)); }
+  function swTitle(r) {
+    const kind = r.k === "townhome" ? "townhome" : r.k === "condo" ? "condo" : "house";
+    let t = r.b != null && r.ba != null ? swBa(r.b) + " bd / " + swBa(r.ba) + " ba " + kind : kind;
+    if (r.sf) t += ", " + Math.round(r.sf).toLocaleString() + " sq ft";
+    if (r.t) t += ", " + r.t;
+    return t;
+  }
+  function swIndex(rec) {
+    const blob = (rec.name + " " + (rec.sub || "") + " " + (rec.extra || "")).toLowerCase();
+    const seen = Object.create(null);
+    blob.split(/[^a-z0-9]+/).forEach(w => {
+      if (w.length < 2) return;
+      const k = w.slice(0, 2);
+      if (seen[k]) return;
+      seen[k] = 1;
+      (swBuckets[k] || (swBuckets[k] = [])).push(rec);
+    });
+  }
+  function addSw(r, seen) {
+    if (!r || r.id == null || IDX.property[r.id]) return;
+    const house = r.k === "house";
+    const ptype = r.k === "townhome" ? "Townhome" : r.k === "condo" ? "Condo" : "House";
+    const title = swTitle(r);
+    const p = { id: r.id, sw: 1, k: r.k, cat: house ? "no-land-home" : "townhome-apartment", ptype: ptype,
+      price: r.p, beds: r.b, baths: r.ba, address: r.a || "", town: r.t || "", county: r.c || "", zip: r.z || "", url: r.u || "",
+      lat: r.lat, lon: r.lon, title: title, status: "For sale (Redfin, " + seen + ")", seen: seen };
+    if (r.sf != null) p.sqft = r.sf;
+    if (r.yb != null) p.year_built = r.yb;
+    if (r.ac != null) p.acres = r.ac;
+    if (r.hoa != null) p.hoa = r.hoa;
+    IDX.property[p.id] = p;
+    const rec = { type: "property", id: p.id, sw: 1, name: title,
+      sub: ptype + " for sale, " + [p.address, p.town, p.county].filter(Boolean).join(", "),
+      extra: [p.address, p.town, p.zip, p.county, title].filter(Boolean).join(" ").toLowerCase() };
+    if (swBuckets) swIndex(rec);
+    if (p.lat == null || p.lon == null) return;
+    if (house) {
+      NLHS.push(p);
+      const e = ent("property", p, IC_NLH, { lk: "nlh", z: 1550, tip: () => layTip(p, "🏡") });
+      nlhMk[p.id] = e;
+      if (layPass(p, nlf)) L_nlh.ents.add(e);
+    } else {
+      THAS.push(p);
+      const e = ent("property", p, IC_THA, { lk: "tha", z: 1540, tip: () => layTip(p, "🏘") });
+      thaMk[p.id] = e;
+      if (layPass(p, thf)) L_tha.ents.add(e);
+    }
+  }
+  function finishSw() {
+    swReady = true;
+    const nd = LAYERS.find(x => x.key === "nlh"); if (nd) nd.n = NLHS.length;
+    const td = LAYERS.find(x => x.key === "tha"); if (td) td.n = THAS.length;
+    applyNlhFilter(); applyThaFilter(); sched(true);
+    window.NCSW_READY = true;
+  }
+  function ingestStatewide() {
+    const pack = window.NCSW;
+    if (!pack || !pack.items) { window.NCSW_READY = true; return Promise.resolve(); }
+    const items = pack.items, seen = (pack.meta && pack.meta.seen) || "", CHUNK = 2000;
+    let i = 0;
+    return new Promise(res => {
+      const step = () => {
+        const end = Math.min(i + CHUNK, items.length);
+        for (; i < end; i++) addSw(items[i], seen);
+        if (i < items.length) (window.requestIdleCallback || (f => setTimeout(f, 1)))(step, { timeout: 200 });
+        else { finishSw(); res(); }
+      };
+      step();
+    });
+  }
+  function loadStatewide() {
+    if (!ST.sw) return Promise.resolve();
+    if (swP) return swP;
+    const src = (ST.sw && ST.sw.file) || "data/statewide.js";
+    swP = loadJS(src).then(() => ingestStatewide());
+    return swP;
+  }
+
   // ------------------------------------------------------------------ start
   // de-clutter when zoomed out: hide minor hospitals, shrink markers
   const zc = () => { const z = map.getZoom(), el = map.getContainer(); el.classList.toggle("z-low", z < 8); el.classList.toggle("z-vlow", z < 7); };
@@ -2590,6 +2735,10 @@
   if (K.meta && K.meta.pj) {  // permanent RN jobs: hats + counts load after the page is up (perm.js + data/pjm.js, ~15 KB gzipped)
     const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => loadPerm().catch(() => 0), { timeout: 4000 });
     if (document.readyState === "complete") setTimeout(idle, 1200); else window.addEventListener("load", () => setTimeout(idle, 1200), { once: true });
+  }
+  if (ST.sw) {  // statewide for-sale homes: after first paint (a #property=nc-sw- link already started the same load inside route)
+    const goSw = () => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => loadStatewide(), { timeout: 2500 });
+    if (document.readyState === "complete") setTimeout(goSw, 40); else window.addEventListener("load", () => setTimeout(goSw, 40), { once: true });
   }
   window.KYXApp = { anna: () => ANNA_ON, annaSet, loadPerm, PJ: () => PJX, focus: () => FOCUS && { name: FOCUS.name, z: FOCUS.z }, clearFocus, focusStats: () => { const o = { shown: {}, expect: {} };
     PLS.forEach(pl => pl.ents.forEach(e => { if (!FOCUS || e.px || !inFocus(e)) return; if (SOLO_ON && SOLO_ON.has(pl.key) && soloF && !soloF(e)) return;
