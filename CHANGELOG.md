@@ -2,6 +2,10 @@
 
 Newest first. Times are ET.
 
+## 2026-12-21
+- 10:26 ET: Browser pass Dec 21: removed 6 sold, 2 off-market and 2 pending Redfin listings
+- 10:24 ET: Browser pass Dec 21: NC removed sold, off-market and pending Redfin listings
+
 ## 2026-12-19
 - 17:23 ET: Webhook refresh 2026-12-19: price drop 3998 Echo Farms Blvd, Wilmington, 269900 -> 255000; removed sold 113 Ronny Ct, Jacksonville (273999); perm RN jobs 1579 -> 1569 (Novant, WakeMed, FirstHealth kept by 72h guard); Anna unchanged
 
