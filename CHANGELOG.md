@@ -2,6 +2,9 @@
 
 Newest first. Times are ET.
 
+## 2026-12-22
+- 23:27 ET: Weekly sweep 2026-12-22 (r32, finished Dec 22 night): +15 new Redfin listings, +2 new big land/waterfall (54 Robert Morgan Rd, Bullock; 2220 Tilley Creek Rd Tract 1, Cullowhee), -4 no longer in the Dec 22 Redfin active search (Tract #4c Straight Rd, Merritt; 10180 NC Highway 700, Pelham; 000 Ogles Gap Rd, Burnsville; 2225 Bald Creek Rd, Clyde), 1 price drop (0 Mears Ln, Clarkton 239,900 -> 237,900); perm RN jobs 1726->1716; statewide for-sale set kept
+
 ## 2026-12-21
 - 14:01 ET: Statewide for-sale parameters (Will, Dec 21): Houses 2+ bd / 2+ ba $150k-$550k and Towns (townhomes, condos, apartments) 2+ bd / 2+ ba $150k-$350k across all of NC
 - 14:00 ET: Statewide for-sale parameters (Will, Dec 21): Houses 2+ bd / 2+ ba $150k-$550k and Towns (townhomes, condos, apartments) 2+ bd / 2+ ba $150k-$350k across all of NC
