@@ -2,6 +2,9 @@
 
 Newest first. Times are ET.
 
+## 2026-12-23
+- 08:47 ET: Webhook refresh 2026-12-23: 703 Cedarwood Vlg, Morehead City 285000 -> 275000; perm RN jobs kept (Novant, WakeMed, FirstHealth returned 0; new total under 60%)
+
 ## 2026-12-22
 - 23:27 ET: Weekly sweep 2026-12-22 (r32, finished Dec 22 night): +15 new Redfin listings, +2 new big land/waterfall (54 Robert Morgan Rd, Bullock; 2220 Tilley Creek Rd Tract 1, Cullowhee), -4 no longer in the Dec 22 Redfin active search (Tract #4c Straight Rd, Merritt; 10180 NC Highway 700, Pelham; 000 Ogles Gap Rd, Burnsville; 2225 Bald Creek Rd, Clyde), 1 price drop (0 Mears Ln, Clarkton 239,900 -> 237,900); perm RN jobs 1726->1716; statewide for-sale set kept
 
