@@ -2,6 +2,9 @@
 
 Newest first. Times are ET.
 
+## 2026-12-24
+- 10:14 ET: Browser pass 2026-12-24: removed 306 W 33rd St and 3524 Pine Log Rd, Lumberton (sold); 408 W 20th St, Lumberton and 1886 Old Linville Rd, Marion (off market); 308 Blacks Rd, Macon (pending)
+
 ## 2026-12-23
 - 08:47 ET: Webhook refresh 2026-12-23: 703 Cedarwood Vlg, Morehead City 285000 -> 275000; perm RN jobs kept (Novant, WakeMed, FirstHealth returned 0; new total under 60%)
 
