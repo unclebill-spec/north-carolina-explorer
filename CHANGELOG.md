@@ -2,6 +2,9 @@
 
 Newest first. Times are ET.
 
+## 2026-12-28
+- 10:29 ET: Browser pass 2026-12-28: removed 105 Waldorf St and 224 Hill St, Ahoskie (off market); 226 Barber Dr, Asheboro (listing removed); 730 Holly St, Asheboro (pending); 32547 Valley Dr, Albemarle 375,000 -> 350,000; 230 Godwin Town Rd and 4864 US Highway 220 S now contingent
+
 ## 2026-12-24
 - 10:14 ET: Browser pass 2026-12-24: removed 306 W 33rd St and 3524 Pine Log Rd, Lumberton (sold); 408 W 20th St, Lumberton and 1886 Old Linville Rd, Marion (off market); 308 Blacks Rd, Macon (pending)
 
