@@ -2,6 +2,13 @@
 
 Newest first. Times are ET.
 
+## 2026-12-31
+- 10:21 ET: Browser pass 2026-12-31: removed 828 Windermere Ct Unit C, Asheboro; 138 Robert Phillips Rd, Bakersville; 485 Mountain Lookout Dr, Bostic (sold); 400 Fort Hill Dr, Blounts Creek; 45 Prong Branch Trl SE, Bolivia (off market); 170 S River Rd, Autryville; 209 Bruno Ln, Boomer (pending); 39456 US Highway 264, Belhaven now contingent
+- 10:16 ET: Browser pass 2026-12-31: removed 828 Windermere Ct Unit C, Asheboro and 138 Robert Phillips Rd, Bakersville and 485 Mountain Lookout Dr, Bostic (sold); 400 Fort Hill Dr, Blounts Creek and 45 Prong Branch Trl SE, Bolivia (off market); 170 S River Rd, Autryville and 209 Bruno Ln, Boomer (pending); 39456 US Highway 264, Belhaven now contingent
+
+## 2026-12-29
+- 14:35 ET: Weekly sweep 2026-12-29: +9 new, -0 sold/off-market, 16 price drops, 16 price changes; perm RN jobs NOT refreshed (collector failed or scrape too small; previous list kept) (weekly sweep r33-2026-12-29)
+
 ## 2026-12-28
 - 10:29 ET: Browser pass 2026-12-28: removed 105 Waldorf St and 224 Hill St, Ahoskie (off market); 226 Barber Dr, Asheboro (listing removed); 730 Holly St, Asheboro (pending); 32547 Valley Dr, Albemarle 375,000 -> 350,000; 230 Godwin Town Rd and 4864 US Highway 220 S now contingent
 
